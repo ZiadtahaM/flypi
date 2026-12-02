@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>flypi</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>flypi</h1>
+<p class="desc">Official repository for flypi python library</p>
+<div class="forknote">This is a fork of <a href="https://github.com/kestrel-research/flypi">kestrel-research/flypi</a>, kept for reference and contributions. It is not an original project.</div>
+<article><h1>flypi</h1>
+<p><strong>Fly ArduPilot and PX4 drones from a Raspberry Pi with a few lines of Python.</strong></p>
+<p><a href="https://github.com/kestrel-research/flypi/actions/workflows/ci.yml"><img src="https://github.com/kestrel-research/flypi/actions/workflows/ci.yml/badge.svg" alt="CI" style="max-width: 100%;"></a><br>
+<a href="https://pypi.org/project/flypi/" rel="nofollow"><img src="https://camo.githubusercontent.com/44d621cf091b7fe0d515978908b10776edf21b300a9ebb6c7c72b12fde05d3b5/68747470733a2f2f696d672e736869656c64732e696f2f707970692f762f666c7970692e737667" alt="PyPI" data-canonical-src="https://img.shields.io/pypi/v/flypi.svg" style="max-width: 100%;"></a><br>
+<a href="https://pypi.org/project/flypi/" rel="nofollow"><img src="https://camo.githubusercontent.com/d1a6e03a0c7d456f75e142c6d0fb837d59c94be59a9830bf90f92cfe9f13afe7/68747470733a2f2f696d672e736869656c64732e696f2f707970692f707976657273696f6e732f666c7970692e737667" alt="Python" data-canonical-src="https://img.shields.io/pypi/pyversions/flypi.svg" style="max-width: 100%;"></a><br>
+<a href="LICENSE"><img src="https://camo.githubusercontent.com/5cf23f14b1cc3f28b64138ffc13f2ec76a5770721a0e523c1489f69c16795a7a/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c6963656e73652d4170616368652d2d322e302d626c75652e737667" alt="License" data-canonical-src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" style="max-width: 100%;"></a></p>
+<p>flypi is a small, modern, high-level MAVLink library for companion computers.<br>
+It is built on <a href="https://github.com/ArduPilot/pymavlink">pymavlink</a>, has no other<br>
+dependencies, and installs cleanly on a Raspberry Pi.</p>
+<div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-s1">flypi</span>
+
+<span class="pl-k">with</span> <span class="pl-s1">flypi</span>.<span class="pl-c1">connect</span>(<span class="pl-s">"udp:127.0.0.1:14550"</span>) <span class="pl-k">as</span> <span class="pl-s1">drone</span>:
+    <span class="pl-s1">drone</span>.<span class="pl-c1">wait_ready</span>()  <span class="pl-c"># pre-arm checks pass + 3D GPS fix</span>
+    <span class="pl-s1">drone</span>.<span class="pl-c1">arm</span>()
+    <span class="pl-s1">drone</span>.<span class="pl-c1">takeoff</span>(<span class="pl-c1">5</span>)  <span class="pl-c"># metres above home; waits until it gets there</span>
+    <span class="pl-en">print</span>(<span class="pl-s1">drone</span>.<span class="pl-c1">telemetry</span>.<span class="pl-c1">position</span>)
+    <span class="pl-s1">drone</span>.<span class="pl-c1">land</span>()  <span class="pl-c"># waits until landed and disarmed</span></pre></div>
+<blockquote>
+<p><strong>Status: alpha (v0.1.1).</strong> The API may still change before 1.0.<br>
+ArduPilot Copter is the primary target. PX4 support is experimental.</p>
+</blockquote>
+<h2>Install</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate">pip install flypi</pre></div>
+<p>Python 3.10 or newer. Works on Raspberry Pi OS (Bookworm and later), Linux, macOS and Windows.</p>
+<h2>Connecting</h2>
+<p><code class="notranslate">flypi.connect()</code> takes a <a href="https://mavlink.io/en/mavgen_python/#connection_string" rel="nofollow">pymavlink connection string</a>:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Setup</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ArduPilot SITL via MAVProxy, or PX4 SITL</td>
+<td><code class="notranslate">"udp:127.0.0.1:14550"</code> (default)</td>
+</tr>
+<tr>
+<td>ArduPilot SITL directly</td>
+<td><code class="notranslate">"tcp:127.0.0.1:5760"</code></td>
+</tr>
+<tr>
+<td>Pi UART (GPIO 14/15) wired to the flight controller</td>
+<td><code class="notranslate">"/dev/serial0"</code> with <code class="notranslate">baud=921600</code> (match your <code class="notranslate">SERIALx_BAUD</code>)</td>
+</tr>
+<tr>
+<td>Flight controller over USB</td>
+<td><code class="notranslate">"/dev/ttyACM0"</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-s1">drone</span> <span class="pl-c1">=</span> <span class="pl-s1">flypi</span>.<span class="pl-c1">connect</span>(<span class="pl-s">"/dev/serial0"</span>, <span class="pl-s1">baud</span><span class="pl-c1">=</span><span class="pl-c1">921600</span>, <span class="pl-s1">timeout</span><span class="pl-c1">=</span><span class="pl-c1">30</span>)</pre></div>
+<p>flypi waits for the autopilot's heartbeat. It ignores heartbeats from ground<br>
+stations, gimbals and cameras. If nothing is heard within <code class="notranslate">timeout</code>, you get a<br>
+<code class="notranslate">flypi.ConnectionTimeout</code> that tells you what to check.</p>
+<h2>Why flypi</h2>
+<ul>
+<li><strong>Every command is confirmed.</strong> flypi waits for the autopilot's <code class="notranslate">COMMAND_ACK</code>,<br>
+retries when an ACK is lost, never resends a command the vehicle reports as<br>
+<code class="notranslate">IN_PROGRESS</code>, and backs off on <code class="notranslate">TEMPORARILY_REJECTED</code>. A command that silently<br>
+did nothing is a classic cause of crashes; with flypi it is always an exception.</li>
+<li><strong>Errors tell you why.</strong> A refused arm includes the autopilot's own <code class="notranslate">PreArm:</code><br>
+reasons, even when they arrive after the refusal (ArduPilot often sends them a<br>
+moment later).</li>
+<li><strong>No hanging.</strong> If heartbeats stop, any wait or command raises<br>
+<code class="notranslate">flypi.ConnectionLost</code> within <code class="notranslate">heartbeat_timeout</code> seconds (5 s by default).</li>
+<li><strong>Takeovers are noticed.</strong> If a failsafe, the RC pilot or another ground station<br>
+changes mode during <code class="notranslate">takeoff()</code> or <code class="notranslate">land()</code>, you get <code class="notranslate">flypi.FlightInterrupted</code><br>
+at once, not a timeout minutes later.</li>
+<li><strong>Light and easy to adopt.</strong> Fully typed (checked with <code class="notranslate">mypy --strict</code>),<br>
+thread-safe immutable telemetry snapshots, one dependency (pymavlink), and<br>
+Apache-2.0 licensed. It fits on a Raspberry Pi and through a legal review.</li>
+</ul>
+<h2>What you can do in v0.2</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">drone.telemetry</code></td>
+<td>Immutable snapshot: <code class="notranslate">armed</code>, <code class="notranslate">mode</code>, <code class="notranslate">position</code>, <code class="notranslate">velocity</code>, <code class="notranslate">attitude</code>, <code class="notranslate">battery</code>, <code class="notranslate">gps</code>, <code class="notranslate">heartbeat_age</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.wait_ready(require_gps=True)</code></td>
+<td>Wait until the vehicle is ready to arm</td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.set_mode("LOITER")</code></td>
+<td>Change flight mode and confirm it</td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.arm()</code> / <code class="notranslate">drone.disarm()</code></td>
+<td>Arm or disarm and confirm it</td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.takeoff(altitude)</code></td>
+<td>Vertical takeoff to <code class="notranslate">altitude</code> metres above home</td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.goto(lat, lon, altitude)</code></td>
+<td>Fly to a position (confirmed with the autopilot), wait until there</td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.goto_relative(north=, east=, up=)</code></td>
+<td>Fly a distance in metres from where the vehicle is</td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.land()</code></td>
+<td>Land at the current position, wait for disarm</td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.return_to_launch()</code></td>
+<td>Switch to RTL</td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.wait_until(cond, timeout)</code></td>
+<td>Wait for any telemetry condition</td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.status_messages</code></td>
+<td>Recent messages from the autopilot (e.g. <code class="notranslate">PreArm:</code> reasons)</td>
+</tr>
+<tr>
+<td><code class="notranslate">drone.available_modes</code></td>
+<td>Mode names this vehicle accepts</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>Every command checks the vehicle's acknowledgement. When the autopilot refuses<br>
+something, flypi raises an error that includes the autopilot's own explanation:</p>
+<pre lang="text" class="notranslate"><code class="notranslate">flypi.errors.CommandRejected: MAV_CMD_COMPONENT_ARM_DISARM was rejected by the
+vehicle (MAV_RESULT_FAILED). Recent vehicle messages: PreArm: Need 3D Fix
+</code></pre>
+<p>All errors inherit from <code class="notranslate">flypi.FlypiError</code>:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Error</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">ConnectionTimeout</code></td>
+<td>No autopilot heartbeat while connecting</td>
+</tr>
+<tr>
+<td><code class="notranslate">ConnectionLost</code></td>
+<td>Heartbeats stopped while flypi was waiting on the vehicle</td>
+</tr>
+<tr>
+<td><code class="notranslate">CommandRejected</code></td>
+<td>The autopilot refused a command (<code class="notranslate">.result</code>, <code class="notranslate">.status_messages</code>)</td>
+</tr>
+<tr>
+<td><code class="notranslate">CommandTimeout</code></td>
+<td>The autopilot never acknowledged a command, even after retries</td>
+</tr>
+<tr>
+<td><code class="notranslate">FlightInterrupted</code></td>
+<td>A failsafe, the pilot or another GCS took over mid-manoeuvre (<code class="notranslate">.mode</code>)</td>
+</tr>
+<tr>
+<td><code class="notranslate">WaitTimeout</code></td>
+<td>A condition was not reached in time</td>
+</tr>
+<tr>
+<td><code class="notranslate">ModeError</code></td>
+<td>That mode name does not exist on this vehicle</td>
+</tr>
+<tr>
+<td><code class="notranslate">NotArmedError</code></td>
+<td>The action needs the vehicle to be armed</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-k">try</span>:
+    <span class="pl-s1">drone</span>.<span class="pl-c1">takeoff</span>(<span class="pl-c1">10</span>)
+<span class="pl-k">except</span> <span class="pl-s1">flypi</span>.<span class="pl-c1">FlightInterrupted</span> <span class="pl-k">as</span> <span class="pl-s1">e</span>:
+    <span class="pl-en">print</span>(<span class="pl-s">f"Something else took over (now in <span class="pl-s1"><span class="pl-kos">{</span><span class="pl-s1">e</span>.<span class="pl-c1">mode</span><span class="pl-kos">}</span></span>): <span class="pl-s1"><span class="pl-kos">{</span><span class="pl-s1">e</span><span class="pl-kos">}</span></span>"</span>)
+<span class="pl-k">except</span> <span class="pl-s1">flypi</span>.<span class="pl-c1">ConnectionLost</span>:
+    <span class="pl-en">print</span>(<span class="pl-s">"Link lost; the autopilot's own failsafe is now in charge"</span>)</pre></div>
+<h3>Telemetry example</h3>
+<div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-s1">t</span> <span class="pl-c1">=</span> <span class="pl-s1">drone</span>.<span class="pl-c1">telemetry</span>
+<span class="pl-en">print</span>(<span class="pl-s1">t</span>.<span class="pl-c1">mode</span>, <span class="pl-s1">t</span>.<span class="pl-c1">armed</span>)
+<span class="pl-en">print</span>(<span class="pl-s">f"<span class="pl-s1"><span class="pl-kos">{</span><span class="pl-s1">t</span>.<span class="pl-c1">position</span>.<span class="pl-c1">lat</span>:.6f<span class="pl-kos">}</span></span>, <span class="pl-s1"><span class="pl-kos">{</span><span class="pl-s1">t</span>.<span class="pl-c1">position</span>.<span class="pl-c1">lon</span>:.6f<span class="pl-kos">}</span></span> @ <span class="pl-s1"><span class="pl-kos">{</span><span class="pl-s1">t</span>.<span class="pl-c1">position</span>.<span class="pl-c1">alt_rel</span>:.1f<span class="pl-kos">}</span></span> m"</span>)
+<span class="pl-en">print</span>(<span class="pl-s">f"Battery <span class="pl-s1"><span class="pl-kos">{</span><span class="pl-s1">t</span>.<span class="pl-c1">battery</span>.<span class="pl-c1">voltage</span>:.1f<span class="pl-kos">}</span></span> V (<span class="pl-s1"><span class="pl-kos">{</span><span class="pl-s1">t</span>.<span class="pl-c1">battery</span>.<span class="pl-c1">remaining</span><span class="pl-kos">}</span></span>%)"</span>)
+<span class="pl-en">print</span>(<span class="pl-s">f"GPS fix <span class="pl-s1"><span class="pl-kos">{</span><span class="pl-s1">t</span>.<span class="pl-c1">gps</span>.<span class="pl-c1">fix_type</span><span class="pl-kos">}</span></span>, <span class="pl-s1"><span class="pl-kos">{</span><span class="pl-s1">t</span>.<span class="pl-c1">gps</span>.<span class="pl-c1">satellites</span><span class="pl-kos">}</span></span> satellites"</span>)</pre></div>
+<p>Values the vehicle has not reported yet are <code class="notranslate">None</code>.</p>
+<h3>Going somewhere</h3>
+<div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-s1">drone</span>.<span class="pl-c1">takeoff</span>(<span class="pl-c1">10</span>)
+<span class="pl-s1">drone</span>.<span class="pl-c1">goto</span>(<span class="pl-c1">-</span><span class="pl-c1">35.36290</span>, <span class="pl-c1">149.16550</span>, <span class="pl-c1">15</span>)  <span class="pl-c"># lat, lon, metres above home</span>
+<span class="pl-s1">drone</span>.<span class="pl-c1">goto_relative</span>(<span class="pl-s1">north</span><span class="pl-c1">=</span><span class="pl-c1">20</span>, <span class="pl-s1">east</span><span class="pl-c1">=</span><span class="pl-c1">-</span><span class="pl-c1">10</span>)  <span class="pl-c"># 20 m north, 10 m west</span>
+<span class="pl-s1">drone</span>.<span class="pl-c1">goto</span>(<span class="pl-c1">-</span><span class="pl-c1">35.36326</span>, <span class="pl-c1">149.16523</span>, <span class="pl-s1">groundspeed</span><span class="pl-c1">=</span><span class="pl-c1">3</span>)  <span class="pl-c"># slower; altitude unchanged</span></pre></div>
+<p><code class="notranslate">goto()</code> blocks until the vehicle is within <code class="notranslate">tolerance</code> metres (default 1 m) of<br>
+the target. Pass <code class="notranslate">wait=False</code> to return straight away.</p>
+<p>MAVLink has no acknowledgement for position targets, so most libraries just<br>
+send one and hope. flypi confirms it:</p>
+<ul>
+<li><strong>ArduPilot</strong>: flypi switches to <code class="notranslate">GUIDED</code>, sends the target, then asks the<br>
+autopilot to report the target it is flying to. A lost target is resent; one<br>
+the autopilot ignored raises <code class="notranslate">CommandRejected</code> (result <code class="notranslate">NOT_APPLIED</code>) within a<br>
+few seconds, instead of the script waiting out its timeout.</li>
+<li><strong>PX4</strong> (experimental): flypi uses <code class="notranslate">MAV_CMD_DO_REPOSITION</code>, which PX4<br>
+acknowledges, and the vehicle flies it in Hold (<code class="notranslate">LOITER</code>).</li>
+</ul>
+<p>If a failsafe, the RC pilot or another ground station changes mode on the way,<br>
+<code class="notranslate">goto()</code> raises <code class="notranslate">FlightInterrupted</code>.</p>
+<h2>Coming from DroneKit</h2>
+<p>DroneKit-Python fails to import on Python 3.10 and newer (it uses<br>
+<code class="notranslate">collections.MutableMapping</code>, which Python 3.10 removed), and current Raspberry Pi<br>
+OS releases ship newer Pythons than that. flypi is a small, typed replacement for<br>
+the most common DroneKit flight scripts:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>DroneKit</th>
+<th>flypi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">connect(addr, wait_ready=True)</code></td>
+<td><code class="notranslate">flypi.connect(addr)</code>, then <code class="notranslate">drone.wait_ready()</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">vehicle.mode = VehicleMode("GUIDED")</code> + polling</td>
+<td><code class="notranslate">drone.set_mode("GUIDED")</code> (confirmed)</td>
+</tr>
+<tr>
+<td><code class="notranslate">vehicle.armed = True</code> + <code class="notranslate">while not vehicle.armed</code></td>
+<td><code class="notranslate">drone.arm()</code> (confirmed, with <code class="notranslate">PreArm:</code> reasons on failure)</td>
+</tr>
+<tr>
+<td><code class="notranslate">vehicle.is_armable</code></td>
+<td><code class="notranslate">drone.is_armable</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">vehicle.simple_takeoff(alt)</code> + altitude loop</td>
+<td><code class="notranslate">drone.takeoff(alt)</code> (waits until it gets there)</td>
+</tr>
+<tr>
+<td><code class="notranslate">vehicle.simple_goto(LocationGlobalRelative(lat, lon, alt))</code> + distance loop</td>
+<td><code class="notranslate">drone.goto(lat, lon, alt)</code> (confirmed, waits until it gets there)</td>
+</tr>
+<tr>
+<td><code class="notranslate">simple_goto(..., groundspeed=5)</code></td>
+<td><code class="notranslate">drone.goto(..., groundspeed=5)</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">get_distance_metres(a, b)</code> helper</td>
+<td><code class="notranslate">drone.telemetry.position.distance_to(lat, lon)</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">get_location_metres(...)</code> helper + <code class="notranslate">simple_goto</code></td>
+<td><code class="notranslate">drone.goto_relative(north=..., east=...)</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">vehicle.location.global_relative_frame.alt</code></td>
+<td><code class="notranslate">drone.telemetry.position.alt_rel</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">vehicle.battery</code>, <code class="notranslate">vehicle.gps_0</code></td>
+<td><code class="notranslate">drone.telemetry.battery</code>, <code class="notranslate">drone.telemetry.gps</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">vehicle.attitude</code> (radians)</td>
+<td><code class="notranslate">drone.telemetry.attitude</code> (<strong>degrees</strong>)</td>
+</tr>
+<tr>
+<td><code class="notranslate">add_attribute_listener</code> / polling loops</td>
+<td><code class="notranslate">drone.wait_until(condition, timeout)</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">vehicle.close()</code></td>
+<td><code class="notranslate">drone.close()</code> or <code class="notranslate">with flypi.connect(...) as drone:</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>Not in flypi yet: velocity control, missions and parameters (see the roadmap).</p>
+<h2>Try it in simulation first</h2>
+<p>Always test in software-in-the-loop (SITL) simulation before flying real hardware.</p>
+<p><strong>ArduPilot SITL</strong> (see the <a href="https://ardupilot.org/dev/docs/setting-up-sitl-on-linux.html" rel="nofollow">ArduPilot SITL docs</a>):</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">sim_vehicle.py -v ArduCopter --console --map
+<span class="pl-c"><span class="pl-c">#</span> in another terminal</span>
+python examples/first_flight.py</pre></div>
+<p><strong>PX4 SITL</strong> (see the <a href="https://docs.px4.io/main/en/simulation/" rel="nofollow">PX4 simulation docs</a>):</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">make px4_sitl gz_x500
+python examples/first_flight.py</pre></div>
+<h2>How it works</h2>
+<p>Each connection runs one background thread. The thread reads every MAVLink<br>
+message from the vehicle to keep telemetry current, and sends a 1 Hz<br>
+ground-station heartbeat so the autopilot knows a controller is attached. Your<br>
+code calls ordinary blocking methods. No <code class="notranslate">asyncio</code> is needed.</p>
+<p>flypi asks the vehicle for the telemetry streams it needs and confirms each<br>
+request. Streams the vehicle refused or did not confirm are listed in<br>
+<code class="notranslate">drone.unconfirmed_streams</code> (and logged); flypi keeps working with whatever the<br>
+vehicle sends by default.</p>
+<p>Because flypi heartbeats as a ground station, an autopilot with a GCS failsafe<br>
+enabled (<code class="notranslate">FS_GCS_ENABLE</code> on ArduPilot) will treat your script stopping<br>
+mid-flight as a lost ground station and run its failsafe action. That is<br>
+usually what you want on a companion computer.</p>
+<h2>Safety</h2>
+<p>Drones can seriously injure people and damage property. Test in SITL first, then<br>
+with propellers removed. Fly only where it is safe and legal, follow your local<br>
+aviation rules, and always keep a manual RC override ready. flypi is provided<br>
+"as is", without warranty. See the <a href="LICENSE">LICENSE</a>.</p>
+<h2>Development</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate">git clone https://github.com/kestrel-research/flypi
+<span class="pl-c1">cd</span> flypi
+pip install -e <span class="pl-s"><span class="pl-pds">"</span>.[dev]<span class="pl-pds">"</span></span>
+pytest
+ruff check <span class="pl-c1">.</span>
+mypy</pre></div>
+<p>The test suite runs flypi end to end over real UDP sockets against a small<br>
+MAVLink vehicle emulator (<code class="notranslate">tests/fake_vehicle.py</code>), so it needs no simulator.</p>
+<h2>Roadmap</h2>
+<ul>
+<li>Velocity control in GUIDED/OFFBOARD</li>
+<li>Missions: upload, start, monitor</li>
+<li>Parameters: read and write</li>
+<li>Camera capture helpers for the Raspberry Pi camera</li>
+<li>A companion research library (simulation, RL and navigation) built on flypi</li>
+</ul>
+<h2>License</h2>
+<p>Apache-2.0 © Kestrel Research contributors. Part of<br>
+<a href="https://github.com/kestrel-research">Kestrel Research</a>.</p></article>
+<footer><a href="https://github.com/ZiadtahaM/flypi">View on GitHub</a></footer>
+</main></body></html>
